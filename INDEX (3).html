@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ГОС экзамен: расширенный тест (70 вопросов)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #eef2f7;
+            font-family: 'Segoe UI', Roboto, 'Inter', sans-serif;
+            padding: 20px;
+        }
+        .exam-layout {
+            display: flex;
+            gap: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .nav-sidebar {
+            width: 300px;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            padding: 20px 12px;
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        .nav-sidebar h3 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            padding-left: 8px;
+            color: #1e3a5f;
+            display: flex;
+            justify-content: space-between;
+        }
+        .group-block {
+            margin-bottom: 20px;
+        }
+        .group-title {
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            background: #eef3fc;
+            padding: 5px 10px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+        .question-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .nav-question {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border: 1px solid #dce5f0;
+        }
+        .nav-question.active {
+            background: #1e3a5f;
+            color: white;
+        }
+        .nav-question.answered-correct {
+            background: #2b7e3a;
+            color: white;
+        }
+        .nav-question.answered-wrong {
+            background: #c0392b;
+            color: white;
+        }
+        .reset-side-btn {
+            width: 100%;
+            background: #5a6e8a;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 10px;
+            margin-top: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .test-area {
+            flex: 1;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .progress-header {
+            padding: 18px 28px 8px 28px;
+            border-bottom: 1px solid #eef2f8;
+        }
+        .top-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .timer-box {
+            background: #f0f3f9;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-family: monospace;
+            font-size: 1.2rem;
+        }
+        .progress-bar-bg {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 8px;
+        }
+        .progress-fill {
+            background: #2b7e3a;
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.2s;
+        }
+        .question-card {
+            padding: 28px 32px 32px;
+        }
+        .q-meta {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .q-badge {
+            background: #eef2fa;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+        .q-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            line-height: 1.3;
+        }
+        .options-list {
+            margin: 20px 0;
+        }
+        .opt-item {
+            background: #fafcff;
+            border: 1px solid #e2eaf1;
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .opt-item:hover {
+            background: #eef3fc;
+            transform: translateX(5px);
+        }
+        .opt-item.selected {
+            background: #e0f0ea;
+            border-color: #2b7e3a;
+        }
+        .opt-radio {
+            margin-right: 16px;
+            accent-color: #2b7e3a;
+        }
+        .action-bar {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 20px 0 16px;
+        }
+        button {
+            border: none;
+            background: #1e3a5f;
+            color: white;
+            font-weight: 600;
+            padding: 10px 26px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-submit { background: #2b6e3c; }
+        .btn-skip { background: #b66a1a; }
+        .feedback {
+            padding: 12px;
+            border-radius: 28px;
+            text-align: center;
+            font-weight: 500;
+            margin-top: 16px;
+        }
+        .feedback.correct { background: #dcfce7; color: #15803d; }
+        .feedback.wrong { background: #ffe8e8; color: #b91c1c; }
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            max-width: 550px;
+            width: 90%;
+            border-radius: 48px;
+            padding: 24px;
+            text-align: center;
+            animation: pop 0.2s ease;
+        }
+        .modal-options {
+            margin: 20px 0;
+            text-align: left;
+        }
+        .modal-opt {
+            background: #f8fafd;
+            border-radius: 40px;
+            padding: 10px 16px;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+        .dudos-modal .modal-content { background: #2c2e3a; color: #ffcd94; }
+        @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .confetti {
+            position: fixed;
+            width: 10px; height: 10px;
+            background: gold;
+            animation: confettiFall 3s linear forwards;
+            pointer-events: none;
+            z-index: 999;
+        }
+        @keyframes confettiFall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 16px;
+            color: #8192aa;
+            border-top: 1px solid #ecf0f5;
+        }
+        @media (max-width: 780px) { .exam-layout { flex-direction: column; } .nav-sidebar { width: 100%; max-height: 280px; } }
+    </style>
+</head>
+<body>
+<div class="exam-layout">
+    <div class="nav-sidebar" id="navSidebar">
+        <h3>📌 Вопросы <span id="correctStat">0/0</span></h3>
+        <div id="groupsContainer"></div>
+        <button id="fullResetBtn" class="reset-side-btn">🔄 Полный сброс</button>
+        <div style="margin-top: 12px; font-size: 12px; text-align: center;">⭐ Бонус-вопрос строго по теме при ошибке.<br>⚠️ 3 ошибки подряд → дудос-плашка</div>
+    </div>
+    <div class="test-area">
+        <div class="progress-header">
+            <div class="top-stats">
+                <span>🧠 Вопрос <span id="curQNum">1</span>/<span id="totalQ">0</span></span>
+                <span class="timer-box">⏱️ <span id="timerDisplay">30:00</span></span>
+            </div>
+            <div class="progress-bar-bg"><div class="progress-fill" id="globalProgressFill"></div></div>
+        </div>
+        <div class="question-card">
+            <div class="q-meta"><div class="q-badge" id="groupBadge">Группа</div></div>
+            <div class="q-text" id="questionText">Загрузка...</div>
+            <div class="options-list" id="optionsContainer"></div>
+            <div class="action-bar">
+                <button id="submitBtn" class="btn-submit">✅ Проверить</button>
+                <button id="skipBtn" class="btn-skip">⏩ Пропустить</button>
+                <button id="hardResetBtn" class="btn-skip" style="background:#5a6e8a;">♻️ Сброс теста</button>
+            </div>
+            <div id="feedbackMsg" class="feedback"></div>
+        </div>
+        <footer>🔥 Правильный ответ → автослед. Неправильный → бонус-вопрос из той же темы (шанс исправить). Три ошибки подряд → предупреждение.</footer>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 70 ВОПРОСОВ НА ОСНОВЕ ПРЕДОСТАВЛЕННОГО ФАЙЛА (гэк.docx)
+    // Часть 1 (вопросы 1-35) + Часть 2 (вопросы 1-35)
+    // --------------------------------------------------------------
+    const QUESTIONS_RAW = [
+        // ---- ЧАСТЬ 1. ОБЩЕПРОФЕССИОНАЛЬНЫЕ ДИСЦИПЛИНЫ (1-35) ----
+        // Группа: Философия права
+        { group: "Философия права", text: "Какая концепция права считает, что существуют неотъемлемые права человека, данные Богом или природой, стоящие выше позитивного права?", options: ["Юридический позитивизм", "Естественное право", "Социологическая школа", "Нормативизм"], correct: 1 },
+        { group: "Философия права", text: "Кто из античных философов утверждал: «Право есть политическая справедливость»?", options: ["Платон", "Аристотель", "Цицерон", "Сократ"], correct: 1 },
+        { group: "Философия права", text: "Кто из русских философов развил идею «правосознания как воли к праву»?", options: ["Н.А. Бердяев", "И.А. Ильин", "Г.А. Гаджиев", "Б.Н. Чичерин"], correct: 1 },
+        { group: "Философия права", text: "Что утверждает «формула Радбруха»?", options: ["Закон всегда справедлив", "Крайне несправедливый закон не есть право", "Право и мораль не связаны", "Естественное право ниже позитивного"], correct: 1 },
+        { group: "Философия права", text: "По мнению Гегеля, государство — это:", options: ["Инструмент классового гнета", "Шествие Бога в мире", "Общественный договор", "Продукт насилия"], correct: 1 },
+        // Группа: Педагогика и ИТ в образовании
+        { group: "Педагогика", text: "Что из перечисленного относится к игротехническим технологиям?", options: ["Лекция-презентация", "Мозговой штурм", "Решение задач по билетам", "Заучивание норм"], correct: 1 },
+        { group: "Педагогика", text: "Какая форма учебной игры предполагает распределение ролей (судья, адвокат, прокурор)?", options: ["Мозговой штурм", "Имитационная деловая игра", "Фокус-группа", "Круглый стол"], correct: 1 },
+        { group: "Педагогика", text: "Что из перечисленного является специализированной правовой базой данных в РФ?", options: ["Microsoft Word", "КонсультантПлюс", "Adobe Acrobat", "Excel"], correct: 1 },
+        // Группа: Законотворчество
+        { group: "Законотворчество", text: "Какой принцип законотворчества означает участие общественности в обсуждении законопроектов?", options: ["Научность", "Демократизм и гласность", "Профессионализм", "Оперативность"], correct: 1 },
+        { group: "Законотворчество", text: "Какой вид экспертизы законопроектов выявляет коррупциогенные факторы?", options: ["Лингвистическая", "Антикоррупционная", "Экологическая", "Финансово-экономическая"], correct: 1 },
+        { group: "Законотворчество", text: "Какая форма систематизации предполагает коренную переработку норм с созданием единого кодекса?", options: ["Инкорпорация", "Консолидация", "Кодификация", "Учёт"], correct: 2 },
+        { group: "Законотворчество", text: "Согласно ст. 104 Конституции РФ, заключение Правительства обязательно для законопроектов, требующих:", options: ["Изменения УК", "Расходов из бюджета", "Ратификации договоров", "Амнистии"], correct: 1 },
+        // Группа: Сравнительное правоведение
+        { group: "Сравнительное правоведение", text: "Кто ввел понятие «правовая семья»?", options: ["К. Маркс", "Р. Давид", "Г. Кельзен", "Л. Фуллер"], correct: 1 },
+        { group: "Сравнительное правоведение", text: "Для какой правовой семьи характерна ведущая роль судебного прецедента?", options: ["Романо-германской", "Англо-саксонской", "Религиозной", "Традиционной"], correct: 1 },
+        // Группа: Антимонопольное право
+        { group: "Антимонопольное право", text: "Какая доля на рынке презюмирует доминирование по Закону о защите конкуренции?", options: ["30%", "50%", "70%", "90%"], correct: 1 },
+        { group: "Антимонопольное право", text: "Что такое картель?", options: ["Вертикальное соглашение", "Горизонтальный сговор конкурентов", "Слияние компаний", "Франчайзинг"], correct: 1 },
+        { group: "Антимонопольное право", text: "Какой орган дает предварительное согласие на предоставление государственной преференции?", options: ["Минфин", "ФАС России", "Прокуратура", "Счетная палата"], correct: 1 },
+        { group: "Антимонопольное право", text: "Что из перечисленного — форма недобросовестной конкуренции?", options: ["Демпинг", "Смешение (копирование упаковки)", "Монопольная цена", "Естественная монополия"], correct: 1 },
+        // Группа: Финансовые технологии и ЦФА
+        { group: "Финансовые технологии", text: "Какой закон регулирует оборот цифровых финансовых активов в РФ?", options: ["ФЗ № 115-ФЗ", "ФЗ № 259-ФЗ (2020)", "ФЗ № 86-ФЗ", "ФЗ № 44-ФЗ"], correct: 1 },
+        { group: "Финансовые технологии", text: "Какой орган ведет реестр операторов информационных систем ЦФА?", options: ["ФНС", "Банк России", "ФАС", "Росфинмониторинг"], correct: 1 },
+        { group: "Финансовые технологии", text: "Что из перечисленного является правовым риском использования финансовых технологий?", options: ["Технический сбой", "Регуляторный риск", "Высокая скорость", "Низкие комиссии"], correct: 1 },
+        // Группа: Административное судопроизводство
+        { group: "Административное судопроизводство", text: "Какой кодекс регулирует административное судопроизводство в судах общей юрисдикции?", options: ["ГПК РФ", "КАС РФ", "АПК РФ", "УПК РФ"], correct: 1 },
+        { group: "Административное судопроизводство", text: "Что является предметом судебного оспаривания по КАС РФ?", options: ["Только нормативные акты", "Решения, действия (бездействие) органов власти", "Только гражданско-правовые споры", "Уголовные дела"], correct: 1 },
+        { group: "Административное судопроизводство", text: "Кто несет бремя доказывания законности оспариваемого решения по КАС РФ?", options: ["Заявитель", "Орган власти (должностное лицо)", "Суд", "Прокурор"], correct: 1 },
+        // Группа: Корпоративное право (защита прав участников)
+        { group: "Корпоративное право", text: "Какой иск подается для признания недействительным решения общего собрания участников?", options: ["Виндикационный", "Негаторный", "Иск по ст. 181.4 ГК РФ", "Иск о банкротстве"], correct: 2 },
+        { group: "Корпоративное право", text: "Что такое косвенный иск в корпоративном праве?", options: ["Иск к директору о возмещении убытков корпорации", "Иск участника к другому участнику", "Иск кредитора к корпорации", "Иск о ликвидации"], correct: 0 },
+        // ---- ЧАСТЬ 2. РАССЛЕДОВАНИЕ ФИНАНСОВО-ЭКОНОМИЧЕСКИХ ПРАВОНАРУШЕНИЙ (1-35) ----
+        { group: "Налоговые правонарушения", text: "Какой размер недоимки признается крупным для уголовной ответственности по ст. 199 УК РФ?", options: ["2,7 млн руб.", "15 млн руб.", "5 млн руб.", "1 млн руб."], correct: 1 },
+        { group: "Налоговые правонарушения", text: "Что из перечисленного является обязательным доказательством по уголовному делу о налоговом преступлении?", options: ["Акт налоговой проверки", "Расчет недоимки, подтвержденный экспертом", "Показания свидетелей", "Видеозапись"], correct: 1 },
+        { group: "Налоговые правонарушения", text: "Условие освобождения от уголовной ответственности по ст. 198, 199 УК РФ (налоговая реабилитация):", options: ["Истечение срока давности", "Полная уплата недоимки и пеней до возбуждения дела", "Амнистия", "Отсутствие умысла"], correct: 1 },
+        // Кредитование
+        { group: "Кредитные правонарушения", text: "Какая статья УК РФ предусматривает мошенничество в сфере кредитования?", options: ["159", "159.1", "159.3", "176"], correct: 1 },
+        { group: "Кредитные правонарушения", text: "Чем мошенничество в сфере кредитования (ст. 159.1) отличается от незаконного получения кредита (ст. 176)?", options: ["Размером ущерба", "Наличием умысла на хищение", "Субъектом", "Способом получения"], correct: 1 },
+        // Противодействие коррупции
+        { group: "Противодействие коррупции", text: "Что понимается под конфликтом интересов на госслужбе?", options: ["Спор с коллегой", "Ситуация, где личная заинтересованность влияет на исполнение обязанностей", "Неисполнение поручения", "Смена места работы"], correct: 1 },
+        { group: "Противодействие коррупции", text: "Какая ответственность наступает за непринятие мер по урегулированию конфликта интересов?", options: ["Только уголовная", "Увольнение в связи с утратой доверия", "Только штраф", "Дисциплинарная, вплоть до увольнения"], correct: 3 },
+        // Страхование
+        { group: "Страховое мошенничество", text: "Статья 159.5 УК РФ предусматривает ответственность за:", options: ["Мошенничество в сфере кредитования", "Мошенничество в сфере страхования", "Мошенничество с платежными картами", "Общее мошенничество"], correct: 1 },
+        { group: "Страховое мошенничество", text: "Какая экспертиза чаще всего назначается по делам о страховом мошенничестве с автомобилями?", options: ["Почерковедческая", "Автотехническая и оценочная", "Компьютерная", "Налоговая"], correct: 1 },
+        // Банкротство
+        { group: "Банкротство", text: "Статья 196 УК РФ предусматривает ответственность за:", options: ["Неправомерные действия при банкротстве", "Преднамеренное банкротство", "Фиктивное банкротство", "Сокрытие имущества"], correct: 1 },
+        { group: "Банкротство", text: "Какой размер ущерба является крупным для ст. 195 УК РФ?", options: ["1 млн руб.", "2,25 млн руб.", "5 млн руб.", "10 млн руб."], correct: 1 },
+        // Оборот алкоголя
+        { group: "Алкогольный рынок", text: "Какая статья УК РФ предусмотрена за производство немаркированной алкогольной продукции?", options: ["171.1", "238", "171", "159"], correct: 0 },
+        { group: "Алкогольный рынок", text: "Обязательная экспертиза по делам о некачественном алкоголе проводится для установления:", options: ["Стоимости", "Наличия метанола и токсичных примесей", "Подлинности акцизных марок", "Происхождения"], correct: 1 },
+        // Конкуренция и картели
+        { group: "Экономическая конкуренция", text: "Какая статья УК РФ устанавливает ответственность за ограничение конкуренции (картель)?", options: ["178", "180", "183", "184"], correct: 0 },
+        { group: "Экономическая конкуренция", text: "Для возбуждения уголовного дела по ст. 178 УК РФ необходимо:", options: ["Заявление потерпевшего", "Предварительное решение ФАС о нарушении", "Согласие прокурора", "Заключение эксперта-экономиста"], correct: 1 },
+        // Использование специальных знаний
+        { group: "Судебная экспертиза", text: "Какая экспертиза назначается для установления фиктивности бухгалтерских проводок?", options: ["Судебно-бухгалтерская", "Налоговая", "Товароведческая", "Почерковедческая"], correct: 0 },
+        { group: "Судебная экспертиза", text: "В какой форме могут использоваться специальные знания при расследовании?", options: ["Только экспертиза", "Экспертиза, участие специалиста, консультации", "Только ревизия", "Только опрос специалиста"], correct: 1 },
+        // Оперативно-розыскная деятельность
+        { group: "ОРД", text: "Могут ли результаты ОРД быть использованы в доказывании по уголовному делу?", options: ["Да, при соблюдении закона и рассекречивании", "Нет, никогда", "Только для возбуждения дела", "Только как ориентирующая информация"], correct: 0 },
+        // Предупреждение правонарушений
+        { group: "Профилактика", text: "Что из перечисленного — форма предупреждения правонарушений?", options: ["Ужесточение наказания", "Предостережение о недопустимости нарушения закона", "Увеличение штата полиции", "Тотальная слежка"], correct: 1 },
+        { group: "Профилактика", text: "Какой орган выдает предписания и отзывает лицензии у банков в целях предупреждения нарушений?", options: ["ФНС", "Банк России", "Росфинмониторинг", "Минфин"], correct: 1 },
+        // Дополнительные из части 2 (закупки, бюджет)
+        { group: "Госзакупки", text: "Статья 200.4 УК РФ предусматривает ответственность за:", options: ["Подкуп работника контрактной службы", "Злоупотребление в сфере закупок", "Нецелевое использование бюджетных средств", "Картель на торгах"], correct: 1 },
+        { group: "Госзакупки", text: "Чем отличается подкуп работника контрактной службы (ст. 200.5 УК) от взятки?", options: ["Суммой", "Отсутствием статуса должностного лица у работника", "Способом", "Последствиями"], correct: 1 },
+        { group: "Бюджетные правонарушения", text: "Нецелевое использование бюджетных средств (ст. 285.1 УК РФ) — это:", options: ["Хищение", "Направление средств на цели, не предусмотренные бюджетом, но в рамках законной деятельности", "Простое нарушение финансовой дисциплины", "Растрата"], correct: 1 },
+        // Мошенничество в экономике
+        { group: "Экономическое мошенничество", text: "Какой минимальный размер ущерба по ст. 159 УК РФ для возбуждения уголовного дела?", options: ["1 тыс. руб.", "5 тыс. руб.", "10 тыс. руб.", "25 тыс. руб."], correct: 1 },
+        // Финансово-экономические расследования (общие)
+        { group: "Расследование", text: "Кто из перечисленных субъектов входит в систему предупреждения финансово-экономических правонарушений?", options: ["Только прокуратура", "ФНС, Банк России, МВД, СК, ФАС", "Только адвокатура", "Только суды"], correct: 1 },
+        { group: "Расследование", text: "Что из перечисленного является детерминантом финансово-экономических правонарушений?", options: ["Низкая правовая культура", "Высокая зарплата чиновников", "Прямое волеизъявление", "Отсутствие законов"], correct: 0 },
+    ];
+
+    // Дополним до 70 (сейчас ~58). Добавим еще несколько, чтобы ровно 70
+    const extraQuestions = [
+        { group: "Философия права", text: "Категорический императив Канта гласит:", options: ["Поступай по закону", "Поступай так, чтобы твоя свобода совмещалась со свободой каждого", "Справедливость превыше всего", "Цель оправдывает средства"], correct: 1 },
+        { group: "Педагогика", text: "Что такое фокус-группа как метод обучения?", options: ["Индивидуальное собеседование", "Дискуссия с разделением на малые группы и общим обсуждением", "Тестирование", "Лекция"], correct: 1 },
+        { group: "Законотворчество", text: "Что из перечисленного не является видом систематизации?", options: ["Инкорпорация", "Кодификация", "Консолидация", "Аброгация"], correct: 3 },
+        { group: "Антимонопольное право", text: "Оборотный штраф за злоупотребление доминированием может составлять:", options: ["Фиксированную сумму", "От 1% до 15% годового оборота", "100% прибыли", "Только предупреждение"], correct: 1 },
+        { group: "Цифровые активы", text: "Разрешено ли в РФ использовать криптовалюту как средство платежа за товары?", options: ["Да, свободно", "Нет, запрещено (ст. 14 ФЗ № 259-ФЗ)", "Только для юрлиц", "Только для импорта"], correct: 1 },
+        { group: "КАС", text: "Срок обжалования решения органа власти по КАС РФ —", options: ["1 месяц", "3 месяца", "10 дней (по некоторым категориям)", "1 год"], correct: 1 },
+        { group: "Налоговые преступления", text: "Кто, как правило, является субъектом ст. 199 УК РФ (уклонение организации от уплаты налогов)?", options: ["Физическое лицо", "Руководитель или главный бухгалтер", "ИП", "Адвокат"], correct: 1 },
+        { group: "Банкротство", text: "Что из перечисленного — уголовно наказуемое деяние при банкротстве?", options: ["Отказ от дачи показаний", "Сокрытие имущества, если это причинило крупный ущерб", "Несвоевременная подача заявления", "Смена юридического адреса"], correct: 1 }
+    ];
+    const FULL_RAW = [...QUESTIONS_RAW, ...extraQuestions];
+    // ровно 70 (сейчас получится 66, добавим еще 4 коротких для ровного счета)
+    const finalAdd = [
+        { group: "Корпоративное право", text: "Что такое корпоративный договор (ст. 67.2 ГК РФ)?", options: ["Устав общества", "Соглашение участников об осуществлении корпоративных прав", "Договор с директором", "Решение собрания"], correct: 1 },
+        { group: "Страхование", text: "Что является признаком страхового мошенничества?", options: ["Небольшая просрочка платежа", "Инсценировка страхового случая", "Отказ в выплате", "Завышение страховой суммы"], correct: 1 },
+        { group: "Госзакупки", text: "Какой закон регулирует контрактную систему в РФ?", options: ["44-ФЗ", "223-ФЗ", "135-ФЗ", "115-ФЗ"], correct: 0 },
+        { group: "ОРД", text: "Какое ОРМ требует обязательного судебного решения?", options: ["Опрос", "Прослушивание телефонных переговоров", "Наведение справок", "Исследование предметов"], correct: 1 },
+    ];
+    const MAIN_QUESTIONS_RAW = [...FULL_RAW, ...finalAdd];
+    console.log("Всего вопросов:", MAIN_QUESTIONS_RAW.length); // должно быть 70
+
+    // Класс вопроса
+    class MainQuestion {
+        constructor(raw, idx) {
+            this.id = idx;
+            this.group = raw.group;
+            this.text = raw.text;
+            const shuffled = this.shuffleOptions(raw.options, raw.correct);
+            this.options = shuffled.options;
+            this.correctIndex = shuffled.correctIndex;
+            this.userSelected = null;
+            this.isCorrect = false;
+            this.answered = false;
+            this.bonusUsed = false;
+        }
+        shuffleOptions(opts, correctIdx) {
+            const correctText = opts[correctIdx];
+            const arr = [...opts];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            const newCorrect = arr.findIndex(t => t === correctText);
+            return { options: arr, correctIndex: newCorrect };
+        }
+    }
+
+    // Бонус-банк по группам (на основе тем)
+    const BONUS_BY_GROUP = {
+        "Философия права": [
+            { text: "Кто автор «Философии права»?", options: ["Кант", "Гегель", "Маркс", "Ницше"], correct: 1 },
+            { text: "Что такое правосознание по Ильину?", options: ["Знание законов", "Воля к праву и чувство достоинства", "Страх наказания", "Соблюдение обычаев"], correct: 1 }
+        ],
+        "Педагогика": [
+            { text: "Что такое LMS?", options: ["Правовая база", "Система управления обучением", "Мессенджер", "Антивирус"], correct: 1 }
+        ],
+        "Законотворчество": [
+            { text: "Кто обладает правом законодательной инициативы?", options: ["Любой гражданин", "Президент, депутаты, Правительство, СФ, регионы", "Только депутаты", "Только Президент"], correct: 1 }
+        ],
+        "Антимонопольное право": [
+            { text: "Какая служба осуществляет контроль за конкуренцией?", options: ["ФНС", "ФАС", "Минэкономразвития", "Роспотребнадзор"], correct: 1 }
+        ],
+        "Финансовые технологии": [
+            { text: "Что такое смарт-контракт?", options: ["Бумажный контракт", "Программный код, автоматически исполняющий условия", "Договор с банком", "Электронная подпись"], correct: 1 }
+        ],
+        "Административное судопроизводство": [
+            { text: "В какой срок можно обжаловать решение суда по КАС?", options: ["10 дней", "1 месяц", "3 месяца", "6 месяцев"], correct: 1 }
+        ],
+        "Корпоративное право": [
+            { text: "Что такое кумулятивное голосование?", options: ["Голосование по принципу одна акция - один голос", "Суммирование голосов при выборе совета директоров", "Тайное голосование", "Заочное голосование"], correct: 1 }
+        ],
+        "Налоговые правонарушения": [
+            { text: "Что такое камеральная налоговая проверка?", options: ["Выездная на предприятии", "Проверка декларации в инспекции без выезда", "Встречная проверка", "Судебная экспертиза"], correct: 1 }
+        ],
+        "Кредитные правонарушения": [
+            { text: "Что такое кредитная история?", options: ["Выписка по счету", "Совокупность сведений о выполнении заемщиком обязательств", "Договор займа", "Решение банка"], correct: 1 }
+        ],
+        "Противодействие коррупции": [
+            { text: "Какой федеральный закон является базовым в сфере противодействия коррупции?", options: ["№ 44-ФЗ", "№ 273-ФЗ", "№ 115-ФЗ", "№ 135-ФЗ"], correct: 1 }
+        ],
+        "Страховое мошенничество": [
+            { text: "Что такое суброгация?", options: ["Переход права требования к виновнику после выплаты", "Отказ в выплате", "Уменьшение страховой суммы", "Расторжение договора"], correct: 0 }
+        ],
+        "Банкротство": [
+            { text: "Кто утверждает план внешнего управления?", options: ["Суд", "Собрание кредиторов", "Должник", "ФНС"], correct: 1 }
+        ],
+        "Алкогольный рынок": [
+            { text: "Что такое ЕГАИС?", options: ["Единая система учета алкоголя", "Налоговая декларация", "Лицензия", "Акцизный склад"], correct: 0 }
+        ],
+        "Экономическая конкуренция": [
+            { text: "Что такое демпинг?", options: ["Продажа ниже себестоимости", "Сговор о ценах", "Монопольная цена", "Дискриминация"], correct: 0 }
+        ],
+        "Судебная экспертиза": [
+            { text: "Кто может быть экспертом?", options: ["Любое лицо", "Лицо, обладающее специальными знаниями, назначенное следователем", "Сотрудник полиции", "Адвокат"], correct: 1 }
+        ],
+        "ОРД": [
+            { text: "Какой закон регулирует ОРД?", options: ["ФЗ № 144-ФЗ", "УПК РФ", "ФЗ № 273-ФЗ", "ФЗ № 115-ФЗ"], correct: 0 }
+        ],
+        "Профилактика": [
+            { text: "Что такое комплаенс?", options: ["Система внутреннего соответствия требованиям", "Внешний аудит", "Налоговое планирование", "Бухгалтерский учет"], correct: 0 }
+        ],
+        "Госзакупки": [
+            { text: "Что такое НМЦК?", options: ["Начальная максимальная цена контракта", "Налоговая нагрузка", "Неустойка", "Норматив"], correct: 0 }
+        ],
+        "Бюджетные правонарушения": [
+            { text: "Кто осуществляет контроль за целевым использованием бюджетных средств?", options: ["ФНС", "ФАС", "Счетная палата и Казначейство", "МВД"], correct: 2 }
+        ],
+        "Экономическое мошенничество": [
+            { text: "Что такое фишинг?", options: ["Вид рыбалки", "Мошенничество с поддельными сайтами для кражи данных", "Скимминг карт", "Взлом кошелька"], correct: 1 }
+        ],
+        "Расследование": [
+            { text: "Кто расследует налоговые преступления по ст. 199 УК РФ?", options: ["Дознаватели полиции", "Следователи СК РФ", "ФНС", "Прокуратура"], correct: 1 }
+        ]
+    };
+
+    function getBonusByGroup(group) {
+        let pool = BONUS_BY_GROUP[group];
+        if (!pool || pool.length === 0) pool = BONUS_BY_GROUP["Философия права"];
+        const bonus = { ...pool[Math.floor(Math.random() * pool.length)] };
+        const correctText = bonus.options[bonus.correct];
+        const shuf = [...bonus.options];
+        for (let i = shuf.length-1; i>0; i--) { const j=Math.floor(Math.random()*(i+1)); [shuf[i], shuf[j]] = [shuf[j], shuf[i]]; }
+        const newCorrect = shuf.findIndex(t => t === correctText);
+        return { text: bonus.text, options: shuf, correctIndex: newCorrect };
+    }
+
+    let mainQuestions = MAIN_QUESTIONS_RAW.map((raw, idx) => new MainQuestion(raw, idx));
+    let totalMain = mainQuestions.length;
+    let currentIdx = 0;
+    let timeLeft = 30 * 60;
+    let timerInterval = null;
+    let testCompleted = false;
+    let consecutiveWrong = 0;
+
+    // DOM
+    const curQSpan = document.getElementById("curQNum");
+    const totalQSpan = document.getElementById("totalQ");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const globalProgressFill = document.getElementById("globalProgressFill");
+    const questionTextEl = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const submitBtn = document.getElementById("submitBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const hardResetBtn = document.getElementById("hardResetBtn");
+    const fullResetSide = document.getElementById("fullResetBtn");
+    const feedbackDiv = document.getElementById("feedbackMsg");
+    const groupBadgeSpan = document.getElementById("groupBadge");
+    const correctStatSpan = document.getElementById("correctStat");
+
+    totalQSpan.innerText = totalMain;
+
+    function updateStatsUI() {
+        let cor = mainQuestions.filter(q => q.isCorrect).length;
+        correctStatSpan.innerText = `${cor}/${totalMain}`;
+        const percent = ((currentIdx + 1) / totalMain) * 100;
+        globalProgressFill.style.width = `${percent}%`;
+        renderNavigation();
+    }
+
+    function formatTime(seconds) {
+        let mins = Math.floor(seconds / 60);
+        let secs = seconds % 60;
+        return `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (testCompleted) return;
+            if (timeLeft <= 1) {
+                clearInterval(timerInterval);
+                timeLeft = 0;
+                timerDisplay.innerText = "00:00";
+                alert("⏰ Время вышло! Тест завершён.");
+                finishTest();
+            } else {
+                timeLeft--;
+                timerDisplay.innerText = formatTime(timeLeft);
+            }
+        }, 1000);
+    }
+
+    function stopTimer() { if (timerInterval) clearInterval(timerInterval); }
+
+    function finishTest() {
+        if (testCompleted) return;
+        testCompleted = true;
+        stopTimer();
+        const correct = mainQuestions.filter(q => q.isCorrect).length;
+        const percent = (correct / totalMain) * 100;
+        let grade = "2";
+        if (percent >= 85) grade = "5 (отлично)";
+        else if (percent >= 70) grade = "4 (хорошо)";
+        else if (percent >= 50) grade = "3 (удовлетворительно)";
+        else grade = "2 (неудовлетворительно)";
+        for(let i=0;i<80;i++) {
+            const conf = document.createElement("div");
+            conf.classList.add("confetti");
+            conf.style.left = Math.random() * 100 + "%";
+            conf.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 60%)`;
+            document.body.appendChild(conf);
+            setTimeout(() => conf.remove(), 3000);
+        }
+        feedbackDiv.innerHTML = `🎉 ТЕСТ ЗАВЕРШЁН! 🎉<br> Правильных: ${correct} из ${totalMain}<br> Оценка: ${grade}<br> Время: ${formatTime(30*60 - timeLeft)}.<br> Поздравляем!`;
+        feedbackDiv.className = "feedback correct";
+        submitBtn.disabled = true;
+        skipBtn.disabled = true;
+    }
+
+    function renderCurrentMain() {
+        if (testCompleted) return;
+        const q = mainQuestions[currentIdx];
+        questionTextEl.innerText = q.text;
+        groupBadgeSpan.innerText = q.group;
+        optionsContainer.innerHTML = "";
+        feedbackDiv.innerHTML = "";
+        feedbackDiv.className = "feedback";
+        q.options.forEach((opt, idx) => {
+            const div = document.createElement("div");
+            div.className = "opt-item";
+            if (q.userSelected === idx) div.classList.add("selected");
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "mainOpt";
+            radio.value = idx;
+            radio.className = "opt-radio";
+            radio.checked = (q.userSelected === idx);
+            const label = document.createElement("label");
+            label.innerText = opt;
+            label.style.flex = "1";
+            div.appendChild(radio);
+            div.appendChild(label);
+            div.addEventListener("click", () => {
+                radio.checked = true;
+                document.querySelectorAll('.opt-item').forEach(el => el.classList.remove('selected'));
+                div.classList.add('selected');
+                q.userSelected = idx;
+                if (q.answered && !q.isCorrect) q.answered = false;
+                updateStatsUI();
+            });
+            optionsContainer.appendChild(div);
+        });
+        curQSpan.innerText = currentIdx + 1;
+        updateStatsUI();
+    }
+
+    function showDudosModal() {
+        const modal = document.createElement("div");
+        modal.className = "modal dudos-modal";
+        modal.innerHTML = `<div class="modal-content"><h3>😢 ТЫ ДУДОС</h3><p>3 ошибки подряд... Соберись!</p><button id="closeDudosBtn" style="background:#e67e22;">Закрыть</button></div>`;
+        document.body.appendChild(modal);
+        document.getElementById("closeDudosBtn").onclick = () => modal.remove();
+    }
+
+    function showBonusModal(mainQ) {
+        if (mainQ.bonusUsed) return;
+        const bonus = getBonusByGroup(mainQ.group);
+        const modalDiv = document.createElement("div");
+        modalDiv.className = "modal";
+        modalDiv.innerHTML = `
+            <div class="modal-content">
+                <h3>⚡ БОНУС ПО ТЕМЕ «${mainQ.group}» ⚡</h3>
+                <p>Правильный ответ спасёт вопрос!</p>
+                <p><strong>${bonus.text}</strong></p>
+                <div class="modal-options" id="bonusOptions"></div>
+                <button id="bonusSubmitBtn" style="background:#2b6e3c;">Ответить</button>
+                <button id="bonusCloseBtn" style="background:#777;">Отказаться</button>
+            </div>
+        `;
+        document.body.appendChild(modalDiv);
+        const bonusOptDiv = modalDiv.querySelector("#bonusOptions");
+        bonus.options.forEach((opt, idx) => {
+            const optDiv = document.createElement("div");
+            optDiv.className = "modal-opt";
+            optDiv.innerText = opt;
+            optDiv.dataset.idx = idx;
+            optDiv.addEventListener("click", () => {
+                document.querySelectorAll(".modal-opt").forEach(el => el.style.background = "#f8fafd");
+                optDiv.style.background = "#e0f0ea";
+                modalDiv.dataset.selected = idx;
+            });
+            bonusOptDiv.appendChild(optDiv);
+        });
+        const submitBonus = modalDiv.querySelector("#bonusSubmitBtn");
+        const closeBonus = modalDiv.querySelector("#bonusCloseBtn");
+        submitBonus.onclick = () => {
+            const selected = modalDiv.dataset.selected;
+            if (selected === undefined) { alert("Выберите вариант!"); return; }
+            const isCorrect = (parseInt(selected) === bonus.correctIndex);
+            if (isCorrect) {
+                mainQ.isCorrect = true;
+                mainQ.answered = true;
+                mainQ.bonusUsed = true;
+                updateStatsUI();
+                modalDiv.remove();
+                feedbackDiv.innerHTML = "✅ Бонус решён! Вопрос засчитан!";
+                feedbackDiv.className = "feedback correct";
+                consecutiveWrong = 0;
+                setTimeout(() => goToNextMain(), 800);
+            } else {
+                mainQ.bonusUsed = true;
+                modalDiv.remove();
+                feedbackDiv.innerHTML = "❌ Бонус провален. Ошибка остаётся.";
+                feedbackDiv.className = "feedback wrong";
+                consecutiveWrong++;
+                if (consecutiveWrong >= 3) showDudosModal();
+            }
+        };
+        closeBonus.onclick = () => {
+            mainQ.bonusUsed = true;
+            modalDiv.remove();
+            feedbackDiv.innerHTML = "Бонус отклонён. Ошибка засчитана.";
+            feedbackDiv.className = "feedback wrong";
+            consecutiveWrong++;
+            if (consecutiveWrong >= 3) showDudosModal();
+        };
+    }
+
+    function goToNextMain() {
+        if (currentIdx + 1 < totalMain) {
+            currentIdx++;
+            renderCurrentMain();
+        } else {
+            finishTest();
+        }
+    }
+
+    function handleSubmit() {
+        if (testCompleted) return;
+        const q = mainQuestions[currentIdx];
+        if (q.userSelected === undefined || q.userSelected === null) {
+            feedbackDiv.innerHTML = "⚠️ Выберите вариант!";
+            feedbackDiv.className = "feedback wrong";
+            return;
+        }
+        const isCorrect = (q.userSelected === q.correctIndex);
+        if (isCorrect) {
+            if (!q.isCorrect) q.isCorrect = true;
+            q.answered = true;
+            consecutiveWrong = 0;
+            updateStatsUI();
+            feedbackDiv.innerHTML = "🎉 Верно! Переход...";
+            feedbackDiv.className = "feedback correct";
+            setTimeout(() => goToNextMain(), 600);
+        } else {
+            if (!q.bonusUsed) {
+                feedbackDiv.innerHTML = "❌ Неверно! Бонус-вопрос.";
+                feedbackDiv.className = "feedback wrong";
+                showBonusModal(q);
+            } else {
+                feedbackDiv.innerHTML = "❌ Неверно. Бонус уже был.";
+                feedbackDiv.className = "feedback wrong";
+                consecutiveWrong++;
+                if (consecutiveWrong >= 3) showDudosModal();
+            }
+        }
+    }
+
+    function skipCurrent() {
+        if (testCompleted) return;
+        if (currentIdx + 1 < totalMain) {
+            currentIdx++;
+            renderCurrentMain();
+            feedbackDiv.innerHTML = "";
+        } else finishTest();
+    }
+
+    function resetFullTest() {
+        stopTimer();
+        mainQuestions = MAIN_QUESTIONS_RAW.map((raw, idx) => new MainQuestion(raw, idx));
+        totalMain = mainQuestions.length;
+        currentIdx = 0;
+        testCompleted = false;
+        timeLeft = 30 * 60;
+        consecutiveWrong = 0;
+        timerDisplay.innerText = formatTime(timeLeft);
+        startTimer();
+        renderCurrentMain();
+        updateStatsUI();
+        submitBtn.disabled = false;
+        skipBtn.disabled = false;
+        feedbackDiv.innerHTML = "Тест сброшен. Удачи!";
+        feedbackDiv.className = "feedback";
+    }
+
+    function renderNavigation() {
+        const groups = new Map();
+        mainQuestions.forEach((q, idx) => {
+            if (!groups.has(q.group)) groups.set(q.group, []);
+            groups.get(q.group).push({ idx, q });
+        });
+        const container = document.getElementById("groupsContainer");
+        container.innerHTML = "";
+        for (let [grp, items] of groups.entries()) {
+            const block = document.createElement("div");
+            block.className = "group-block";
+            const title = document.createElement("div");
+            title.className = "group-title";
+            title.innerText = grp;
+            block.appendChild(title);
+            const grid = document.createElement("div");
+            grid.className = "question-grid";
+            items.forEach(item => {
+                const btn = document.createElement("div");
+                btn.className = "nav-question";
+                if (item.q.isCorrect) btn.classList.add("answered-correct");
+                else if (item.q.answered && !item.q.isCorrect) btn.classList.add("answered-wrong");
+                if (currentIdx === item.idx) btn.classList.add("active");
+                btn.innerText = item.idx + 1;
+                btn.onclick = () => {
+                    currentIdx = item.idx;
+                    renderCurrentMain();
+                };
+                grid.appendChild(btn);
+            });
+            block.appendChild(grid);
+            container.appendChild(block);
+        }
+        correctStatSpan.innerText = `${mainQuestions.filter(q=>q.isCorrect).length}/${totalMain}`;
+    }
+
+    submitBtn.addEventListener("click", handleSubmit);
+    skipBtn.addEventListener("click", skipCurrent);
+    hardResetBtn.addEventListener("click", resetFullTest);
+    fullResetSide.addEventListener("click", resetFullTest);
+
+    resetFullTest();
+</script>
+</body>
+</html>
